@@ -331,6 +331,21 @@ class MediaSessionBehaviorTest {
     }
 
     @Test
+    fun error_AfterPlayingEndOfAnotherItem_CarriesNoneOfItsFields() {
+        val content = session().createMediaContent()
+        content.playingStart(start(mediaId = "m1"))
+        content.playingEnd(4.0, MediaPlaybackEndReason.NATURAL_COMPLETION)
+
+        content.error(0.0, "E1", "failure", mediaId = "m2")
+
+        val error = events.last().parameters
+        assertEquals("m2", error["media_id"])
+        assertFalse(error.containsKey("duration_sec"))
+        assertFalse(error.containsKey("media_content_type"))
+        assertFalse(error.containsKey("playback_intent"))
+    }
+
+    @Test
     fun error_WithOversizedMediaId_WarnsAndStillSends() {
         val content = session().createMediaContent()
 

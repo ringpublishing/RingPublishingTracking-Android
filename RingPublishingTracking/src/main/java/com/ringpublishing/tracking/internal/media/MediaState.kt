@@ -51,6 +51,23 @@ internal class MediaContentState(
     var adCreativeId: String? = null
     var adSlot: String? = null
     var relatedMediaId: String? = null
+
+    /** Forgets the fields that describe the item of the last 'playingStart'. */
+    fun clearItem() {
+        durationSec = null
+        mediaContentType = null
+        mediaId = null
+        playbackIntent = null
+        mediaVariant = null
+        mediaPremium = null
+        mediaTier = null
+        mediaContentSubtype = null
+        adId = null
+        adCampaignId = null
+        adCreativeId = null
+        adSlot = null
+        relatedMediaId = null
+    }
 }
 
 /**

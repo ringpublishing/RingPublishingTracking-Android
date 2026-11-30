@@ -316,6 +316,8 @@ class MediaContent internal constructor(
         checkText("error", "message", message, 1, ERROR_MESSAGE_MAX)
         if (mediaId != null && isIn(Mode.INITIALIZED)) {
             checkText("error", "mediaId", mediaId, 1, MEDIA_ID_MAX)
+            // Another item than the one that ended: none of its fields describe this one.
+            if (mediaId != state.mediaId) state.clearItem()
             state.mediaId = mediaId
         }
         state.userEngaged = userEngaged ?: state.userEngaged
