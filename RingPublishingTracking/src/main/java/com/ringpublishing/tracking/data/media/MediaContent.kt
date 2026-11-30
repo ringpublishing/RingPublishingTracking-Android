@@ -298,19 +298,26 @@ class MediaContent internal constructor(
      * @param [code]: Error code, 1 to 8 characters
      * @param [message]: Error message, 1 to 1024 characters
      * @param [userEngaged]: Whether the user is engaged
+     * @param [mediaId]: Id of the content that failed before its start, 1 to 36 characters. Used only while the
+     * content is not started, a started content carries the id of its [playingStart].
      */
     @JvmOverloads
     fun error(
         positionSec: Double,
         code: String,
         message: String,
-        userEngaged: Boolean? = null
+        userEngaged: Boolean? = null,
+        mediaId: String? = null
     ) = session.locked {
         if (!isIn(Mode.INITIALIZED, Mode.PLAYING, Mode.PAUSED)) return@locked ignored("error")
 
         val position = position("error", positionSec, contentPosition())
         checkText("error", "code", code, 1, ERROR_CODE_MAX)
         checkText("error", "message", message, 1, ERROR_MESSAGE_MAX)
+        if (mediaId != null && isIn(Mode.INITIALIZED)) {
+            checkText("error", "mediaId", mediaId, 1, MEDIA_ID_MAX)
+            state.mediaId = mediaId
+        }
         state.userEngaged = userEngaged ?: state.userEngaged
         val details = MediaEventDetails(positionSec = position, errorCode = code, errorMessage = message)
         send(MediaEventType.ERROR, details)

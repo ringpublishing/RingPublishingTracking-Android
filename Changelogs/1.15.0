@@ -14,5 +14,6 @@ Improvements to the 'RingPublishingTracking' module.
     - new public models: 'MediaContentConfiguration', 'MediaPlayingStartParameters' and the 'Media*' enums in 'com.ringpublishing.tracking.data.media'
     - events of an item keep the 'IP' and 'IV' of the screen where its playback started, so audio that plays on while the user moves between screens stays one playback, while 'MEDIA_SESSION_START' and page views carry the current ones
     - a call that is not allowed in the current state is ignored and logged at debug level, a value outside the allowed length or range is logged as a warning and still reported
+    - 'error' takes an optional 'mediaId' for a content that failed before its start, so its 'MEDIA_ERROR' carries 'media_id'. A started content keeps the id of its 'playingStart'
 * Deprecated 'reportAudioEvent' and 'reportVideoEvent', use 'createMediaSession' instead
     - both still send the legacy 'VidEvent' and behave as before, their models are not deprecated

@@ -297,6 +297,50 @@ class MediaSessionBehaviorTest {
     }
 
     @Test
+    fun error_BeforeStart_CarriesThePassedMediaIdAndSessionStartNone() {
+        val content = session().createMediaContent()
+
+        content.error(0.0, "NOSTREAM", "no stream", mediaId = "m9")
+
+        assertEquals(listOf("MEDIA_SESSION_START", "MEDIA_ERROR"), types())
+        assertFalse(events[0].parameters.containsKey("media_id"))
+        assertEquals("m9", events[1].parameters["media_id"])
+    }
+
+    @Test
+    fun error_OfStartedContent_KeepsTheIdOfItsStart() {
+        val content = session().createMediaContent()
+        content.playingStart(start(mediaId = "m1"))
+        content.pause(3.0, MediaPauseReason.USER_ACTION)
+
+        content.error(3.0, "E1", "failure", mediaId = "m2")
+
+        assertEquals("MEDIA_ERROR", types().last())
+        assertEquals("m1", events.last().parameters["media_id"])
+    }
+
+    @Test
+    fun error_AfterPlayingEnd_TakesThePassedMediaId() {
+        val content = session().createMediaContent()
+        content.playingStart(start(mediaId = "m1"))
+        content.playingEnd(4.0, MediaPlaybackEndReason.NATURAL_COMPLETION)
+
+        content.error(0.0, "E1", "failure", mediaId = "m2")
+
+        assertEquals("m2", events.last().parameters["media_id"])
+    }
+
+    @Test
+    fun error_WithOversizedMediaId_WarnsAndStillSends() {
+        val content = session().createMediaContent()
+
+        content.error(0.0, "E1", "failure", mediaId = "x".repeat(37))
+
+        assertEquals("MEDIA_ERROR", types().last())
+        assertTrue(warnings.any { it.contains("error: 'mediaId' must have 1 to 36 characters, got 37") })
+    }
+
+    @Test
     fun sessionEnd_WithoutAnyContent_SendsNothing() {
         val session = session()
         session.end()
