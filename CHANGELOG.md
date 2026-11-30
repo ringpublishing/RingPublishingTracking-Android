@@ -1,3 +1,17 @@
+1.14.7 Release notes (2026-11-30)
+================================
+
+Improvements to the 'RingPublishingTracking' module.
+
+### Changes
+
+* Unified 'reportContentClick' into a single method:
+    - signature: 'reportContentClick(selectedElementName, publicationUrl, contentId, clickContext = null, aureusTeaser = null, aureusEventContext = null)'
+    - replaces both previous content click variants and the Aureus content click variant
+    - Aureus click parameters are added to the content click when 'aureusTeaser' and/or 'aureusEventContext' are passed
+    - click context can now be combined with Aureus data
+* Removed Aureus 'reportContentClick(selectedElementName, publicationUrl, teaser, eventContext)' method. Migration: pass 'contentId' explicitly (previously taken from 'teaser.contentId'), 'teaser' -> 'aureusTeaser', 'eventContext' -> 'aureusEventContext'
+
 1.12.0 Release notes (2026-03-09)
 ================================
 

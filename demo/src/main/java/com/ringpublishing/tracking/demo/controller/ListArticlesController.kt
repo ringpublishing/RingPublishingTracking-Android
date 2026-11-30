@@ -33,30 +33,31 @@ class ListArticlesController : ScreenController()
             impressionEventType = "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION",
         )
 
+        // Content click of an Aureus recommendation
         RingPublishingTracking.reportContentClick(
             selectedElementName = title,
             publicationUrl = publicationUrl,
-            teaser = teaser,
-            eventContext = aureusEventContext
-        )
-
-        val aureusEventContextNew = aureusEventContext.copy(
-            impressionEventType = "AUREUS_IMPRESSION_EVENT"
-        )
-
-        RingPublishingTracking.reportContentClick(
-            selectedElementName = title,
-            publicationUrl = publicationUrl,
-            teaser = teaser,
-            eventContext = aureusEventContextNew
+            contentId = contentId,
+            aureusTeaser = teaser,
+            aureusEventContext = aureusEventContext
         )
 
         // Content click can also be reported with additional click context, e.g. section code
         RingPublishingTracking.reportContentClick(
             selectedElementName = title,
-            clickContext = "selected_for_you",
             publicationUrl = publicationUrl,
-            contentId = contentId
+            contentId = contentId,
+            clickContext = "selected_for_you"
+        )
+
+        // Click context and Aureus data can be combined in a single click
+        RingPublishingTracking.reportContentClick(
+            selectedElementName = title,
+            publicationUrl = publicationUrl,
+            contentId = contentId,
+            clickContext = "selected_for_you",
+            aureusTeaser = teaser,
+            aureusEventContext = aureusEventContext.copy(impressionEventType = "AUREUS_IMPRESSION_EVENT")
         )
 	}
 }

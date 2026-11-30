@@ -8,6 +8,8 @@ package com.ringpublishing.tracking
 import com.ringpublishing.tracking.data.ContentMetadata
 import com.ringpublishing.tracking.data.ContentPageViewSource
 import com.ringpublishing.tracking.data.ContentViewType
+import com.ringpublishing.tracking.data.aureus.AureusEventContext
+import com.ringpublishing.tracking.data.aureus.AureusTeaser
 import com.ringpublishing.tracking.delegate.RingPublishingTrackingKeepAliveDataSource
 import java.lang.ref.WeakReference
 import java.net.URL
@@ -32,38 +34,28 @@ fun RingPublishingTracking.reportClick(selectedElementName: String?)
  * Content click event
  * Reports click event which leads to content page
  *
- * If user selected icon, element name can be omitted
- * For reporting click leading to article content, see `reportContentClick(...)`
+ * When the clicked element comes from an Aureus recommendation, pass [aureusTeaser] and [aureusEventContext]
+ * so the Aureus parameters are attached to the click event.
  *
  * @param selectedElementName that user click
  * @param publicationUrl of content
  * @param contentId content identifier in source system (CMS)
+ * @param clickContext optional context of the click, e.g. section code
+ * @param aureusTeaser optional Aureus teaser which was clicked
+ * @param aureusEventContext optional Aureus event context of the recommendation
  */
-@Suppress("unused", "unused_parameter")
-fun RingPublishingTracking.reportContentClick(selectedElementName: String, publicationUrl: URL, contentId: String)
-{
-	val event = eventsFactory.createClickEvent(selectedElementName, publicationUrl, contentId)
-	reportEvent(event)
-}
-
-/**
- * Content click event with click context
- * Reports click event which leads to content page
- *
- * @param selectedElementName that user click
- * @param clickContext context of the click
- * @param publicationUrl of content
- * @param contentId content identifier in source system (CMS)
- */
-@Suppress("unused", "unused_parameter")
+@Suppress("unused", "LongParameterList")
 fun RingPublishingTracking.reportContentClick(
     selectedElementName: String,
-    clickContext: String,
     publicationUrl: URL,
     contentId: String,
+    clickContext: String? = null,
+    aureusTeaser: AureusTeaser? = null,
+    aureusEventContext: AureusEventContext? = null,
 )
 {
 	val event = eventsFactory.createClickEvent(selectedElementName, publicationUrl, contentId, clickContext)
+	aureusEventFactory.appendAureusClickParameters(event, aureusTeaser, aureusEventContext)
 	reportEvent(event)
 }
 
