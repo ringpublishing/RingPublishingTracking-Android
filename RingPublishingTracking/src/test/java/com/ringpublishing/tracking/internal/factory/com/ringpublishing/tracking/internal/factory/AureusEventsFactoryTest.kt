@@ -10,6 +10,7 @@ import android.util.Base64
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusDeboostingStrategy
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
@@ -136,8 +137,7 @@ class AureusEventsFactoryTest {
 
         val event = aureusEventFactory.appendAureusClickParameters(
             event = createBaseClickEvent(),
-            teaser = clickTeaser,
-            eventContext = clickAureusEventContext
+            aureusClickData = AureusClickData(clickTeaser, clickAureusEventContext)
         )
 
         Assert.assertEquals(AnalyticsSystem.KROPKA_EVENTS.text, event.analyticsSystemName)
@@ -155,23 +155,15 @@ class AureusEventsFactoryTest {
     }
 
     @Test
-    fun appendAureusClickParameters_WithTeaserOnly_ThenOnlyEiAdded() {
-        val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
-
-        val event = aureusEventFactory.appendAureusClickParameters(createBaseClickEvent(), clickTeaser, null)
-
-        Assert.assertEquals(clickTeaser.offerId, event.parameters[AureusEventParam.EI.text])
-        Assert.assertFalse(event.parameters.containsKey(AureusEventParam.ECX.text))
-    }
-
-    @Test
-    fun appendAureusClickParameters_WithContextOnly_ThenOnlyEcxAddedWithoutTeaserId() {
+    fun appendAureusClickParameters_WithTeaserWithoutIds_ThenOnlyEcxAddedWithoutTeaserId() {
         val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
 
         val event = aureusEventFactory.appendAureusClickParameters(
             event = createBaseClickEvent(),
-            teaser = null,
-            eventContext = clickAureusEventContext
+            aureusClickData = AureusClickData(
+                teaser = AureusTeaser(teaserId = null, offerId = null, contentId = clickContentId),
+                eventContext = clickAureusEventContext
+            )
         )
 
         Assert.assertFalse(event.parameters.containsKey(AureusEventParam.EI.text))
@@ -185,7 +177,7 @@ class AureusEventsFactoryTest {
     fun appendAureusClickParameters_WithoutAureusData_ThenEventUnchanged() {
         val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
 
-        val event = aureusEventFactory.appendAureusClickParameters(createBaseClickEvent(), null, null)
+        val event = aureusEventFactory.appendAureusClickParameters(createBaseClickEvent(), null)
 
         Assert.assertEquals(createBaseClickEvent().parameters, event.parameters)
     }

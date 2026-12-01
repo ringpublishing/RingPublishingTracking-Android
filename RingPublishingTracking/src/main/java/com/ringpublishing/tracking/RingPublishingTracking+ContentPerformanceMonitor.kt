@@ -8,8 +8,7 @@ package com.ringpublishing.tracking
 import com.ringpublishing.tracking.data.ContentMetadata
 import com.ringpublishing.tracking.data.ContentPageViewSource
 import com.ringpublishing.tracking.data.ContentViewType
-import com.ringpublishing.tracking.data.aureus.AureusEventContext
-import com.ringpublishing.tracking.data.aureus.AureusTeaser
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.delegate.RingPublishingTrackingKeepAliveDataSource
 import java.lang.ref.WeakReference
 import java.net.URL
@@ -34,28 +33,26 @@ fun RingPublishingTracking.reportClick(selectedElementName: String?)
  * Content click event
  * Reports click event which leads to content page
  *
- * When the clicked element comes from an Aureus recommendation, pass [aureusTeaser] and [aureusEventContext]
+ * When the clicked element comes from an Aureus recommendation, pass [aureusClickData]
  * so the Aureus parameters are attached to the click event.
  *
  * @param selectedElementName that user click
  * @param publicationUrl of content
  * @param contentId content identifier in source system (CMS)
  * @param clickContext optional context of the click, e.g. section code
- * @param aureusTeaser optional Aureus teaser which was clicked
- * @param aureusEventContext optional Aureus event context of the recommendation
+ * @param aureusClickData optional Aureus teaser and event context of the clicked recommendation
  */
-@Suppress("unused", "LongParameterList")
+@Suppress("unused")
 fun RingPublishingTracking.reportContentClick(
     selectedElementName: String,
     publicationUrl: URL,
     contentId: String,
     clickContext: String? = null,
-    aureusTeaser: AureusTeaser? = null,
-    aureusEventContext: AureusEventContext? = null,
+    aureusClickData: AureusClickData? = null,
 )
 {
 	val event = eventsFactory.createClickEvent(selectedElementName, publicationUrl, contentId, clickContext)
-	aureusEventFactory.appendAureusClickParameters(event, aureusTeaser, aureusEventContext)
+	aureusEventFactory.appendAureusClickParameters(event, aureusClickData)
 	reportEvent(event)
 }
 

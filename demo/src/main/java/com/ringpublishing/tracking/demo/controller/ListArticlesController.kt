@@ -7,6 +7,7 @@
 package com.ringpublishing.tracking.demo.controller
 
 import com.ringpublishing.tracking.RingPublishingTracking
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
 import com.ringpublishing.tracking.demo.data.ScreenTrackingData
@@ -38,8 +39,7 @@ class ListArticlesController : ScreenController()
             selectedElementName = title,
             publicationUrl = publicationUrl,
             contentId = contentId,
-            aureusTeaser = teaser,
-            aureusEventContext = aureusEventContext
+            aureusClickData = AureusClickData(teaser, aureusEventContext)
         )
 
         // Content click can also be reported with additional click context, e.g. section code
@@ -56,8 +56,10 @@ class ListArticlesController : ScreenController()
             publicationUrl = publicationUrl,
             contentId = contentId,
             clickContext = "selected_for_you",
-            aureusTeaser = teaser,
-            aureusEventContext = aureusEventContext.copy(impressionEventType = "AUREUS_IMPRESSION_EVENT")
+            aureusClickData = AureusClickData(
+                teaser = teaser,
+                eventContext = aureusEventContext.copy(impressionEventType = "AUREUS_IMPRESSION_EVENT")
+            )
         )
 	}
 }

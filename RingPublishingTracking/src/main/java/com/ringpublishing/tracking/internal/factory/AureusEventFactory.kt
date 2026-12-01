@@ -4,6 +4,7 @@ import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.ringpublishing.tracking.data.Event
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusDeboostingStrategy
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
@@ -77,16 +78,17 @@ class AureusEventFactory(
 
     fun appendAureusClickParameters(
         event: Event,
-        teaser: AureusTeaser?,
-        eventContext: AureusEventContext?
+        aureusClickData: AureusClickData?
     ): Event = event.apply {
-        teaser?.offerId?.let {
+        val (teaser, eventContext) = aureusClickData ?: return@apply
+
+        teaser.offerId?.let {
             parameters[AureusEventParam.EI.text] = it
         }
 
-        eventContext?.copy()
-            ?.apply { teaserId = teaser?.teaserId }
-            ?.prepareEcxParameter()
+        eventContext.copy()
+            .apply { teaserId = teaser.teaserId }
+            .prepareEcxParameter()
             ?.let { parameters[AureusEventParam.ECX.text] = it }
     }
 
