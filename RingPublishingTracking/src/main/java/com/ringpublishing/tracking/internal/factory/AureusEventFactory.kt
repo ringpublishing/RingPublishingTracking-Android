@@ -3,15 +3,14 @@ package com.ringpublishing.tracking.internal.factory
 import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.JsonArray
-import com.ringpublishing.tracking.RingPublishingTracking.eventsFactory
 import com.ringpublishing.tracking.data.Event
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusDeboostingStrategy
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
 import com.ringpublishing.tracking.internal.aureus.AureusEventParam
 import com.ringpublishing.tracking.internal.constants.AnalyticsSystem
 import com.ringpublishing.tracking.internal.log.Logger
-import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -70,38 +69,27 @@ class AureusEventFactory(
             ?.joinToString(",", "[", "]") { "\"$it\"" }
             ?.let { URLEncoder.encode(it, StandardCharsets.UTF_8.name()) }
 
-        return eventsFactory.createUserActionEvent(
+        return eventFactory.createUserActionEvent(
             actionName = "aureusOfferImpressions",
             actionSubtypeName = "offerIds",
             parametersString = encoded
         )
     }
 
-    fun createAureusClickEvent(
-        selectedElementName: String,
-        publicationUrl: URL,
-        teaser: AureusTeaser,
-        eventContext: AureusEventContext
-    ): Event {
-        val clickEvent = eventFactory.createClickEvent(
-            selectedEventName = selectedElementName,
-            publicationUrl = publicationUrl,
-            contentIdentifier = teaser.contentId
-        ).apply {
-            teaser.offerId?.let {
-                parameters[AureusEventParam.EI.text] = it
-            }
+    fun appendAureusClickParameters(
+        event: Event,
+        aureusClickData: AureusClickData?
+    ): Event = event.apply {
+        val (teaser, eventContext) = aureusClickData ?: return@apply
 
-            val updatedContext = eventContext.copy().apply {
-                this.teaserId = teaser.teaserId
-            }
-
-            updatedContext.prepareEcxParameter()?.let {
-                parameters[AureusEventParam.ECX.text] = it
-            }
+        teaser.offerId?.let {
+            parameters[AureusEventParam.EI.text] = it
         }
 
-        return clickEvent
+        eventContext.copy()
+            .apply { teaserId = teaser.teaserId }
+            .prepareEcxParameter()
+            ?.let { parameters[AureusEventParam.ECX.text] = it }
     }
 
     fun createAureusDeboostingEvent(
