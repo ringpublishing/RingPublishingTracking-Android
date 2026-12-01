@@ -10,7 +10,6 @@ import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
 import com.ringpublishing.tracking.internal.aureus.ImpressionEventType
 import com.ringpublishing.tracking.internal.log.Logger
-import java.net.URL
 
 /**
  * Aureus events
@@ -46,29 +45,6 @@ fun RingPublishingTracking.reportAureusImpression(
             event = aureusEventFactory.createNewAureusImpressionEvent(teasers, eventContext)
         )
     }
-}
-
-/**
- * Reports 'Aureus' click event which leads to content page
- *
- * @param selectedElementName name of the element that user clicked
- * @param publicationUrl url of content
- * @param teaser AureusTeaser instance
- * @param eventContext AureusContext instance
- */
-fun RingPublishingTracking.reportContentClick(
-    selectedElementName: String,
-    publicationUrl: URL,
-    teaser: AureusTeaser,
-    eventContext: AureusEventContext
-) {
-    val clickEvent = aureusEventFactory.createAureusClickEvent(
-        selectedElementName = selectedElementName,
-        publicationUrl = publicationUrl,
-        teaser = teaser,
-        eventContext = eventContext
-    )
-    reportEvent(clickEvent)
 }
 
 /**

@@ -7,6 +7,7 @@
 package com.ringpublishing.tracking.demo.controller
 
 import com.ringpublishing.tracking.RingPublishingTracking
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
 import com.ringpublishing.tracking.demo.data.ScreenTrackingData
@@ -33,30 +34,32 @@ class ListArticlesController : ScreenController()
             impressionEventType = "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION",
         )
 
+        // Content click of an Aureus recommendation
         RingPublishingTracking.reportContentClick(
             selectedElementName = title,
             publicationUrl = publicationUrl,
-            teaser = teaser,
-            eventContext = aureusEventContext
-        )
-
-        val aureusEventContextNew = aureusEventContext.copy(
-            impressionEventType = "AUREUS_IMPRESSION_EVENT"
-        )
-
-        RingPublishingTracking.reportContentClick(
-            selectedElementName = title,
-            publicationUrl = publicationUrl,
-            teaser = teaser,
-            eventContext = aureusEventContextNew
+            contentId = contentId,
+            aureusClickData = AureusClickData(teaser, aureusEventContext)
         )
 
         // Content click can also be reported with additional click context, e.g. section code
         RingPublishingTracking.reportContentClick(
             selectedElementName = title,
-            clickContext = "selected_for_you",
             publicationUrl = publicationUrl,
-            contentId = contentId
+            contentId = contentId,
+            clickContext = "selected_for_you"
+        )
+
+        // Click context and Aureus data can be combined in a single click
+        RingPublishingTracking.reportContentClick(
+            selectedElementName = title,
+            publicationUrl = publicationUrl,
+            contentId = contentId,
+            clickContext = "selected_for_you",
+            aureusClickData = AureusClickData(
+                teaser = teaser,
+                eventContext = aureusEventContext.copy(impressionEventType = "AUREUS_IMPRESSION_EVENT")
+            )
         )
 	}
 }

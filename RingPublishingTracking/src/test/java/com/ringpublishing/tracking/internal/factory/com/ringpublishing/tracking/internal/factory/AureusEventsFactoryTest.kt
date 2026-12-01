@@ -10,6 +10,7 @@ import android.util.Base64
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
+import com.ringpublishing.tracking.data.aureus.AureusClickData
 import com.ringpublishing.tracking.data.aureus.AureusDeboostingStrategy
 import com.ringpublishing.tracking.data.aureus.AureusEventContext
 import com.ringpublishing.tracking.data.aureus.AureusTeaser
@@ -110,38 +111,75 @@ class AureusEventsFactoryTest {
         Assert.assertEquals(parametersObject.get(AureusEventParam.VARIANT_UUID.text).asString, aureusEventContext.variantUuid)
     }
 
+    private val clickEventName = "eventName"
+    private val clickPublicationUrl = "https://domain.com"
+    private val clickContentId = "contentId"
+    private val clickContext = "selected_for_you"
+    private val clickTeaser = AureusTeaser("teaserId", "offerId", clickContentId)
+    private val clickAureusEventContext = AureusEventContext(
+        variantUuid = "4f37f85f-a8ad-4e6c-a426-5a42fce67ecc",
+        batchId = "g9fewcisss",
+        recommendationId = "a5uam4ufuu",
+        segmentId = "uuid_word2vec_artemis_id_bisect_50_10.8",
+        impressionEventType = "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION",
+    )
+
+    private fun createBaseClickEvent() = eventsFactory.createClickEvent(
+        selectedEventName = clickEventName,
+        publicationUrl = URL(clickPublicationUrl),
+        contentIdentifier = clickContentId,
+        clickContext = clickContext,
+    )
+
     @Test
-    fun createClickEvent_ThenCorrectResult() {
-        val eventsFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
+    fun appendAureusClickParameters_WithTeaserAndContext_ThenCorrectResult() {
+        val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
 
-        val eventName = "eventName"
-
-        val publicationUrl = "https://domain.com"
-
-        val teaser = AureusTeaser("teaserId", "offerId", "contentId")
-
-        val aureusEventContext = AureusEventContext(
-            variantUuid = "4f37f85f-a8ad-4e6c-a426-5a42fce67ecc",
-            batchId = "g9fewcisss",
-            recommendationId = "a5uam4ufuu",
-            segmentId = "uuid_word2vec_artemis_id_bisect_50_10.8",
-            impressionEventType = "AUREUS_IMPRESSION_EVENT_AND_USER_ACTION",
-        )
-
-        val event = eventsFactory.createAureusClickEvent(
-            selectedElementName = eventName,
-            publicationUrl = URL(publicationUrl),
-            teaser = teaser,
-            eventContext = aureusEventContext
+        val event = aureusEventFactory.appendAureusClickParameters(
+            event = createBaseClickEvent(),
+            aureusClickData = AureusClickData(clickTeaser, clickAureusEventContext)
         )
 
         Assert.assertEquals(AnalyticsSystem.KROPKA_EVENTS.text, event.analyticsSystemName)
         Assert.assertEquals(EventType.CLICK.text, event.name)
-        Assert.assertEquals(event.parameters[UserEventParam.SELECTED_ELEMENT_NAME.text], eventName)
-        Assert.assertEquals(event.parameters[UserEventParam.TARGET_URL.text], publicationUrl)
-        Assert.assertEquals(event.parameters[UserEventParam.PAGE_VIEW_RESOURCE_IDENTIFIER.text], teaser.contentId.lowercase())
-        Assert.assertEquals(event.parameters[AureusEventParam.EI.text], teaser.offerId)
-        Assert.assertEquals(event.parameters[AureusEventParam.ECX.text], prepareEncodedAureusEventContext())
+        Assert.assertEquals(clickEventName, event.parameters[UserEventParam.SELECTED_ELEMENT_NAME.text])
+        Assert.assertEquals(clickPublicationUrl, event.parameters[UserEventParam.TARGET_URL.text])
+        Assert.assertEquals(
+            clickContentId.lowercase(),
+            event.parameters[UserEventParam.PAGE_VIEW_RESOURCE_IDENTIFIER.text]
+        )
+        Assert.assertEquals(clickContext, event.parameters[UserEventParam.CLICK_CONTEXT.text])
+        Assert.assertEquals(clickTeaser.offerId, event.parameters[AureusEventParam.EI.text])
+        Assert.assertEquals(prepareEncodedAureusEventContext(), event.parameters[AureusEventParam.ECX.text])
+        Assert.assertNull("Passed context must not be mutated", clickAureusEventContext.teaserId)
+    }
+
+    @Test
+    fun appendAureusClickParameters_WithTeaserWithoutIds_ThenOnlyEcxAddedWithoutTeaserId() {
+        val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
+
+        val event = aureusEventFactory.appendAureusClickParameters(
+            event = createBaseClickEvent(),
+            aureusClickData = AureusClickData(
+                teaser = AureusTeaser(teaserId = null, offerId = null, contentId = clickContentId),
+                eventContext = clickAureusEventContext
+            )
+        )
+
+        Assert.assertFalse(event.parameters.containsKey(AureusEventParam.EI.text))
+        Assert.assertEquals(
+            prepareEncodedAureusEventContext(teaserId = null),
+            event.parameters[AureusEventParam.ECX.text]
+        )
+    }
+
+    @Test
+    fun appendAureusClickParameters_WithoutAureusData_ThenEventUnchanged() {
+        val aureusEventFactory = AureusEventFactory(gson, snakeCaseGson, eventsFactory)
+
+        val event = aureusEventFactory.appendAureusClickParameters(createBaseClickEvent(), null)
+
+        Assert.assertEquals(createBaseClickEvent().parameters, event.parameters)
     }
 
     @Test
@@ -176,10 +214,12 @@ class AureusEventsFactoryTest {
         )
     }
 
-    private fun prepareEncodedAureusEventContext(): String? {
+    private fun prepareEncodedAureusEventContext(teaserId: String? = "teaserId"): String? {
+        // Gson skips null fields, so teaser_id is absent when there is no teaser
+        val teaserIdJson = teaserId?.let { ",\"teaser_id\":\"$it\"" }.orEmpty()
         val aureusEventContextJson =
             "{\"context\":{\"aureus\":{\"variant_uuid\":\"4f37f85f-a8ad-4e6c-a426-5a42fce67ecc\",\"batch_id\"" +
-                    ":\"g9fewcisss\",\"recommendation_id\":\"a5uam4ufuu\",\"segment_id\":\"uuid_word2vec_artemis_id_bisect_50_10.8\",\"teaser_id\":\"teaserId\"}}}"
+                    ":\"g9fewcisss\",\"recommendation_id\":\"a5uam4ufuu\",\"segment_id\":\"uuid_word2vec_artemis_id_bisect_50_10.8\"$teaserIdJson}}}"
         return runCatching {
             Base64.encodeToString(aureusEventContextJson.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
         }.getOrNull()
