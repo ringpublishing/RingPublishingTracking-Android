@@ -73,7 +73,7 @@ fun RingPublishingTracking.updateApplicationAdvertisementSite(currentAdvertiseme
 }
 
 /**
- * Update variant.external parameters reported inside RDLC; rejected (unchanged) over 10 keys or 10 chars each.
+ * Update variant.external parameters reported inside RDLC; rejected (unchanged) over 10 keys or 30 chars each.
  *
  * @param parameters: Map of variant.external parameters
  */

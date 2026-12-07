@@ -47,7 +47,7 @@ internal class ClientDecorator(
 	}
 
 	/**
-	 * Sets variant.external keys reported inside RDLC; rejected (unchanged) over 10 keys or 10 chars each.
+	 * Sets variant.external keys reported inside RDLC; rejected (unchanged) over 10 keys or 30 chars each.
 	 */
 	fun updateVariantExternalParameters(parameters: Map<String, String>)
 	{
@@ -75,6 +75,6 @@ internal class ClientDecorator(
 	private companion object
 	{
 		const val MAX_VARIANT_EXTERNAL_PARAMETERS_COUNT = 10
-		const val MAX_VARIANT_EXTERNAL_PARAMETER_LENGTH = 10
+		const val MAX_VARIANT_EXTERNAL_PARAMETER_LENGTH = 30
 	}
 }

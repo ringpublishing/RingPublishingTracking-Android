@@ -54,6 +54,28 @@ internal class ClientDecoratorTest
 	}
 
 	@Test
+	fun decorate_WhenUpdatedWithKeyAndValueAtLengthLimit_ThenClientIdContainsVariant()
+	{
+		val gson = GsonBuilder().create()
+		val clientDecorator = ClientDecorator(configurationManager(), gson)
+		val key = "k".repeat(30)
+		val value = "v".repeat(30)
+
+		clientDecorator.updateVariantExternalParameters(mapOf(key to value))
+
+		val event = Event()
+		clientDecorator.decorate(event)
+
+		val result = event.parameters[EventParam.CLIENT_ID.text] as String?
+		val decodedResult = String(Base64.decode(result, Base64.NO_WRAP))
+
+		Assert.assertEquals(
+			"{\"client\":{\"type\":\"native_app\"},\"variant\":{\"external\":{\"$key\":\"$value\"}}}",
+			decodedResult
+		)
+	}
+
+	@Test
 	fun decorate_WhenUpdatedWithTooManyVariantExternalKeys_ThenParametersAreRejected()
 	{
 		val gson = GsonBuilder().create()
@@ -77,14 +99,14 @@ internal class ClientDecoratorTest
 		val gson = GsonBuilder().create()
 		val clientDecorator = ClientDecorator(configurationManager(), gson)
 
-		clientDecorator.updateVariantExternalParameters(mapOf("a_key_too_long_here" to "v"))
+		clientDecorator.updateVariantExternalParameters(mapOf("a_key_that_is_far_too_long_to_pass" to "v"))
 
 		val eventWithLongKey = Event()
 		clientDecorator.decorate(eventWithLongKey)
 		var decodedResult = String(Base64.decode(eventWithLongKey.parameters[EventParam.CLIENT_ID.text] as String?, Base64.NO_WRAP))
 		Assert.assertEquals("{\"client\":{\"type\":\"native_app\"}}", decodedResult)
 
-		clientDecorator.updateVariantExternalParameters(mapOf("k" to "a_value_too_long_here"))
+		clientDecorator.updateVariantExternalParameters(mapOf("k" to "a_value_that_is_far_too_long_to_pass"))
 
 		val eventWithLongValue = Event()
 		clientDecorator.decorate(eventWithLongValue)
