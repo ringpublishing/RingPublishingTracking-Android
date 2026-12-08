@@ -193,7 +193,7 @@ class ActionsController : ScreenController()
 
     fun actionUpdateVariantExternalParameters() {
         // If you want to report additional variant.external parameters inside RDLC events, you can update them here.
-        // Rejected (and left unchanged) if more than 10 keys are passed, or any key/value exceeds 10 characters.
+        // Rejected (and left unchanged) if more than 10 keys are passed, or any key/value exceeds 30 characters.
         val parameters = mapOf(
             "abTest" to "variantA",
             "flavor" to "premium"
