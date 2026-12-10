@@ -21,11 +21,13 @@ import java.net.URL
  * For reporting click leading to article content, see `reportContentClick(...)`
  *
  * @param selectedElementName that user click
+ * @param clickContext optional context of the click, e.g. the screen or component the element belongs to
  */
+@JvmOverloads
 @Suppress("unused", "unused_parameter")
-fun RingPublishingTracking.reportClick(selectedElementName: String?)
+fun RingPublishingTracking.reportClick(selectedElementName: String?, clickContext: String? = null)
 {
-	val event = eventsFactory.createClickEvent(selectedElementName)
+	val event = eventsFactory.createClickEvent(selectedElementName, clickContext = clickContext)
 	reportEvent(event)
 }
 

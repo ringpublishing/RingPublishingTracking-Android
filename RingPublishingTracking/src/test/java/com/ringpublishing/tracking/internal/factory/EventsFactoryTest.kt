@@ -99,6 +99,21 @@ class EventsFactoryTest
 	}
 
 	@Test
+	fun createClickEvent_WhenOnlyElementNameAndClickContext_ThenVeAndVcWithoutContentParameters()
+	{
+		val eventsFactory = EventsFactory(gson)
+
+		val event = eventsFactory.createClickEvent("eventName", clickContext = "context")
+
+		Assert.assertEquals(AnalyticsSystem.KROPKA_EVENTS.text, event.analyticsSystemName)
+		Assert.assertEquals(EventType.CLICK.text, event.name)
+		Assert.assertEquals("eventName", event.parameters[UserEventParam.SELECTED_ELEMENT_NAME.text])
+		Assert.assertEquals("context", event.parameters[UserEventParam.CLICK_CONTEXT.text])
+		Assert.assertFalse(event.parameters.containsKey(UserEventParam.TARGET_URL.text))
+		Assert.assertFalse(event.parameters.containsKey(UserEventParam.PAGE_VIEW_RESOURCE_IDENTIFIER.text))
+	}
+
+	@Test
 	fun createUserActionEvent_WhenNoParameters_ThenActionAndSubtypeInEvent()
 	{
 		val eventsFactory = EventsFactory(gson)
