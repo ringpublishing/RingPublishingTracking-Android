@@ -14,6 +14,8 @@ import com.ringpublishing.tracking.internal.decodeRdlcnObjectId
 import com.ringpublishing.tracking.internal.mockAndroidBase64Encoding
 import com.ringpublishing.tracking.internal.constants.AnalyticsSystem
 import com.ringpublishing.tracking.internal.decorator.EventParam
+import com.ringpublishing.tracking.internal.di.Component
+import com.ringpublishing.tracking.internal.di.provideGson
 import com.ringpublishing.tracking.internal.rdlcnObjectIdVectors
 import org.junit.Assert
 import org.junit.Before
@@ -135,6 +137,20 @@ class EventsFactoryTest
 		val event = eventsFactory.createUserActionEvent("eventName", "actionSubtypeName", parametersMap = parameters)
 
 		Assert.assertEquals("{\"param1\":\"vale1\",\"param2\":\"value2\"}", event.parameters[UserEventParam.USER_ACTION_PAYLOAD.text])
+	}
+
+	@Test
+	fun createUserActionEvent_SdkGsonAndLinkParameters_ThenEqualsAndAmpersandStayLiteral()
+	{
+		val eventsFactory = EventsFactory(Component.provideGson())
+		val parameters = mapOf("referring_link" to "https://example.app.link/?utm_source=qa&utm_medium=email")
+
+		val event = eventsFactory.createUserActionEvent("eventName", "actionSubtypeName", parametersMap = parameters)
+
+		Assert.assertEquals(
+			"{\"referring_link\":\"https://example.app.link/?utm_source=qa&utm_medium=email\"}",
+			event.parameters[UserEventParam.USER_ACTION_PAYLOAD.text]
+		)
 	}
 
 	@Test
