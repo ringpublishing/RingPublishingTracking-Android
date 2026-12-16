@@ -8,7 +8,8 @@ import com.ringpublishing.tracking.internal.repository.UserRepository
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 
-private val gson: Gson by lazy { GsonBuilder().create() }
+// Without disableHtmlEscaping() Gson writes = & < > ' as \u003d \u0026 \u003c \u003e \u0027 inside JSON-in-string parameters such as VM.
+private val gson: Gson by lazy { GsonBuilder().disableHtmlEscaping().create() }
 
 private val snakeCaseGson: Gson by lazy {
     GsonBuilder()

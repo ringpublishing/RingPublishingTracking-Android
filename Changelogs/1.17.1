@@ -1,0 +1,12 @@
+1.17.1 Release notes (2026-12-16)
+================================
+
+Bug fixes in the 'RingPublishingTracking' module.
+
+### Changes
+
+* JSON written into event parameters no longer HTML-escapes characters:
+    - the SDK's shared Gson now uses 'disableHtmlEscaping()', as the API client already did
+    - '=', '&', '<', '>' and ''' stay literal instead of '\u003d', '\u0026', '\u003c', '\u003e' and '\u0027', the same as the iOS SDK
+    - this covers every JSON-in-string parameter: the 'reportUserAction' payload ('VM'), video, audio, paid and Aureus event parameters, 'RDLC', 'RDLU' and the marked-as-paid data
+    - data stored in preferences before the update still reads back: Gson parses both forms
